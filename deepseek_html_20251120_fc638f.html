@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Virtual Piano</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            text-align: center;
+        }
+
+        header {
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(to right, #ff7e5f, #feb47b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        .piano-container {
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .piano-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(to right, #ff7e5f, #feb47b);
+        }
+
+        .piano {
+            position: relative;
+            height: 220px;
+            display: flex;
+            justify-content: center;
+            margin: 0 auto;
+            max-width: 800px;
+        }
+
+        .key {
+            position: relative;
+            cursor: pointer;
+            transition: all 0.1s ease;
+            border-radius: 0 0 8px 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .key.white {
+            width: 60px;
+            height: 100%;
+            background: linear-gradient(to bottom, #fff 0%, #f5f5f5 100%);
+            border: 1px solid #ddd;
+            border-bottom: 6px solid #ddd;
+            z-index: 1;
+            margin: 0 2px;
+        }
+
+        .key.white.active {
+            background: linear-gradient(to bottom, #e6f7ff 0%, #b3e0ff 100%);
+            border-bottom: 3px solid #4da6ff;
+            transform: translateY(3px);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        .key.black {
+            width: 40px;
+            height: 65%;
+            background: linear-gradient(to bottom, #333 0%, #000 100%);
+            border-bottom: 6px solid #111;
+            z-index: 2;
+            margin: 0 -20px;
+            border-radius: 0 0 6px 6px;
+        }
+
+        .key.black.active {
+            background: linear-gradient(to bottom, #555 0%, #222 100%);
+            border-bottom: 3px solid #000;
+            transform: translateY(3px);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+        }
+
+        .key-label {
+            position: absolute;
+            bottom: 10px;
+            width: 100%;
+            text-align: center;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .white .key-label {
+            color: #333;
+        }
+
+        .black .key-label {
+            color: #fff;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .control-group {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px 25px;
+            border-radius: 12px;
+            min-width: 200px;
+        }
+
+        .control-title {
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .control-title i {
+            color: #ff7e5f;
+        }
+
+        .volume-control, .sustain-control {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        input[type="range"] {
+            width: 150px;
+            height: 6px;
+            border-radius: 5px;
+            background: #ddd;
+            outline: none;
+        }
+
+        .instructions {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .instructions h3 {
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .keyboard-keys {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .keyboard-key {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-weight: bold;
+            min-width: 40px;
+        }
+
+        .keyboard-key.white-key {
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+        }
+
+        .keyboard-key.black-key {
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+        }
+
+        .active-note {
+            font-size: 1.5rem;
+            margin-top: 20px;
+            height: 30px;
+            font-weight: bold;
+            color: #ffcc00;
+            text-shadow: 0 0 10px rgba(255, 204, 0, 0.7);
+        }
+
+        .footer {
+            margin-top: 30px;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        /* Animation for note playing */
+        @keyframes glow {
+            0% { box-shadow: 0 0 5px rgba(255, 204, 0, 0.7); }
+            50% { box-shadow: 0 0 20px rgba(255, 204, 0, 0.9); }
+            100% { box-shadow: 0 0 5px rgba(255, 204, 0, 0.7); }
+        }
+
+        .key.white.active {
+            animation: glow 0.3s;
+        }
+
+        .key.black.active {
+            animation: glow 0.3s;
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .key.white {
+                width: 40px;
+            }
+            
+            .key.black {
+                width: 28px;
+                margin: 0 -14px;
+            }
+            
+            .piano {
+                height: 180px;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+                gap: 15px;
+            }
+            
+            .control-group {
+                width: 100%;
+                max-width: 300px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .key.white {
+                width: 30px;
+            }
+            
+            .key.black {
+                width: 22px;
+                margin: 0 -11px;
+            }
+            
+            .piano {
+                height: 150px;
+            }
+            
+            .key-label {
+                font-size: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-music"></i> Modern Virtual Piano</h1>
+            <p class="subtitle">Play with your mouse, touch, or keyboard</p>
+        </header>
+        
+        <div class="piano-container">
+            <div class="piano">
+                <!-- White Keys -->
+                <div class="key white" data-note="C4">
+                    <div class="key-label">C</div>
+                </div>
+                <div class="key white" data-note="D4">
+                    <div class="key-label">D</div>
+                </div>
+                <div class="key white" data-note="E4">
+                    <div class="key-label">E</div>
+                </div>
+                <div class="key white" data-note="F4">
+                    <div class="key-label">F</div>
+                </div>
+                <div class="key white" data-note="G4">
+                    <div class="key-label">G</div>
+                </div>
+                <div class="key white" data-note="A4">
+                    <div class="key-label">A</div>
+                </div>
+                <div class="key white" data-note="B4">
+                    <div class="key-label">B</div>
+                </div>
+                <div class="key white" data-note="C5">
+                    <div class="key-label">C</div>
+                </div>
+                
+                <!-- Black Keys -->
+                <div class="key black" data-note="C#4">
+                    <div class="key-label">C#</div>
+                </div>
+                <div class="key black" data-note="D#4">
+                    <div class="key-label">D#</div>
+                </div>
+                <div class="key black" data-note="F#4">
+                    <div class="key-label">F#</div>
+                </div>
+                <div class="key black" data-note="G#4">
+                    <div class="key-label">G#</div>
+                </div>
+                <div class="key black" data-note="A#4">
+                    <div class="key-label">A#</div>
+                </div>
+            </div>
+            
+            <div class="active-note" id="activeNote"></div>
+            
+            <div class="controls">
+                <div class="control-group">
+                    <div class="control-title">
+                        <i class="fas fa-volume-up"></i> Volume
+                    </div>
+                    <div class="volume-control">
+                        <i class="fas fa-volume-down"></i>
+                        <input type="range" id="volume" min="0" max="1" step="0.1" value="0.7">
+                        <i class="fas fa-volume-up"></i>
+                    </div>
+                </div>
+                
+                <div class="control-group">
+                    <div class="control-title">
+                        <i class="fas fa-clock"></i> Sustain
+                    </div>
+                    <div class="sustain-control">
+                        <i class="fas fa-stop-circle"></i>
+                        <input type="range" id="sustain" min="0.1" max="2" step="0.1" value="0.5">
+                        <i class="fas fa-play-circle"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <h3><i class="fas fa-keyboard"></i> Keyboard Controls</h3>
+            <p>Use your computer keyboard to play the piano:</p>
+            <div class="keyboard-keys">
+                <div class="keyboard-key white-key">A</div>
+                <div class="keyboard-key white-key">S</div>
+                <div class="keyboard-key white-key">D</div>
+                <div class="keyboard-key white-key">F</div>
+                <div class="keyboard-key white-key">G</div>
+                <div class="keyboard-key white-key">H</div>
+                <div class="keyboard-key white-key">J</div>
+                <div class="keyboard-key white-key">K</div>
+                <div class="keyboard-key black-key">W</div>
+                <div class="keyboard-key black-key">E</div>
+                <div class="keyboard-key black-key">T</div>
+                <div class="keyboard-key black-key">Y</div>
+                <div class="keyboard-key black-key">U</div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>Modern Virtual Piano &copy; 2023 | Designed for Vercel Deployment</p>
+        </div>
+    </div>
+
+    <script>
+        class VirtualPiano {
+            constructor() {
+                this.audioContext = null;
+                this.volume = 0.7;
+                this.sustain = 0.5;
+                this.oscillators = new Map();
+                this.keyMap = {
+                    'a': 'C4', 's': 'D4', 'd': 'E4', 'f': 'F4', 'g': 'G4', 'h': 'A4', 'j': 'B4', 'k': 'C5',
+                    'w': 'C#4', 'e': 'D#4', 't': 'F#4', 'y': 'G#4', 'u': 'A#4'
+                };
+                
+                this.init();
+            }
+
+            init() {
+                this.setupAudioContext();
+                this.bindEvents();
+                this.setupControls();
+            }
+
+            setupAudioContext() {
+                try {
+                    this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                } catch (error) {
+                    console.error('Web Audio API is not supported in this browser');
+                    document.getElementById('activeNote').textContent = "Web Audio API not supported in your browser";
+                }
+            }
+
+            bindEvents() {
+                // Mouse events
+                document.querySelectorAll('.key').forEach(key => {
+                    key.addEventListener('mousedown', (e) => {
+                        e.preventDefault();
+                        this.playNote(e.target.closest('.key').dataset.note);
+                    });
+                    
+                    key.addEventListener('mouseup', (e) => {
+                        e.preventDefault();
+                        this.stopNote(e.target.closest('.key').dataset.note);
+                    });
+                    
+                    key.addEventListener('mouseleave', (e) => {
+                        if (e.buttons === 1) { // If mouse button is held down
+                            this.stopNote(e.target.closest('.key').dataset.note);
+                        }
+                    });
+                });
+
+                // Touch events
+                document.querySelectorAll('.key').forEach(key => {
+                    key.addEventListener('touchstart', (e) => {
+                        e.preventDefault();
+                        this.playNote(e.target.closest('.key').dataset.note);
+                    });
+                    
+                    key.addEventListener('touchend', (e) => {
+                        e.preventDefault();
+                        this.stopNote(e.target.closest('.key').dataset.note);
+                    });
+                });
+
+                // Keyboard events
+                document.addEventListener('keydown', (e) => {
+                    if (this.keyMap[e.key] && !e.repeat) {
+                        this.playNote(this.keyMap[e.key]);
+                    }
+                });
+
+                document.addEventListener('keyup', (e) => {
+                    if (this.keyMap[e.key]) {
+                        this.stopNote(this.keyMap[e.key]);
+                    }
+                });
+            }
+
+            setupControls() {
+                const volumeSlider = document.getElementById('volume');
+                volumeSlider.addEventListener('input', (e) => {
+                    this.volume = parseFloat(e.target.value);
+                });
+
+                const sustainSlider = document.getElementById('sustain');
+                sustainSlider.addEventListener('input', (e) => {
+                    this.sustain = parseFloat(e.target.value);
+                });
+            }
+
+            getFrequency(note) {
+                const frequencies = {
+                    'C4': 261.63, 'C#4': 277.18, 'D4': 293.66, 'D#4': 311.13,
+                    'E4': 329.63, 'F4': 349.23, 'F#4': 369.99, 'G4': 392.00,
+                    'G#4': 415.30, 'A4': 440.00, 'A#4': 466.16, 'B4': 493.88,
+                    'C5': 523.25
+                };
+                return frequencies[note] || 440;
+            }
+
+            playNote(note) {
+                if (!this.audioContext) return;
+
+                // Stop existing oscillator for this note
+                this.stopNote(note);
+
+                const oscillator = this.audioContext.createOscillator();
+                const gainNode = this.audioContext.createGain();
+
+                oscillator.type = 'triangle';
+                oscillator.frequency.value = this.getFrequency(note);
+                
+                gainNode.gain.value = this.volume;
+
+                oscillator.connect(gainNode);
+                gainNode.connect(this.audioContext.destination);
+
+                // Add attack and release
+                const now = this.audioContext.currentTime;
+                gainNode.gain.setValueAtTime(0, now);
+                gainNode.gain.linearRampToValueAtTime(this.volume, now + 0.1);
+
+                oscillator.start();
+
+                this.oscillators.set(note, { oscillator, gainNode });
+                this.highlightKey(note);
+                
+                // Display active note
+                document.getElementById('activeNote').textContent = `Playing: ${note}`;
+            }
+
+            stopNote(note) {
+                const noteData = this.oscillators.get(note);
+                if (noteData) {
+                    const now = this.audioContext.currentTime;
+                    noteData.gainNode.gain.cancelScheduledValues(now);
+                    noteData.gainNode.gain.setValueAtTime(noteData.gainNode.gain.value, now);
+                    noteData.gainNode.gain.exponentialRampToValueAtTime(0.001, now + this.sustain);
+                    
+                    setTimeout(() => {
+                        if (this.oscillators.has(note)) {
+                            noteData.oscillator.stop();
+                            this.oscillators.delete(note);
+                        }
+                    }, this.sustain * 1000);
+                }
+                this.unhighlightKey(note);
+                
+                // Clear active note display if no keys are pressed
+                if (this.oscillators.size === 0) {
+                    document.getElementById('activeNote').textContent = '';
+                }
+            }
+
+            highlightKey(note) {
+                const key = document.querySelector(`.key[data-note="${note}"]`);
+                if (key) {
+                    key.classList.add('active');
+                }
+            }
+
+            unhighlightKey(note) {
+                const key = document.querySelector(`.key[data-note="${note}"]`);
+                if (key) {
+                    key.classList.remove('active');
+                }
+            }
+        }
+
+        // Initialize piano when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            new VirtualPiano();
+        });
+    </script>
+</body>
+</html>
